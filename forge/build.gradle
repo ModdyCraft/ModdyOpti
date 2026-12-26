@@ -1,0 +1,47 @@
+plugins {
+    id 'net.minecraftforge.gradle'
+}
+
+base {
+    archivesName = "${project.mod_id}-forge"
+}
+
+minecraft {
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
+    compileOnly "org.spongepowered:mixin:0.8.7"
+    compileOnly project(':common')
+}
+
+tasks.named('compileJava', JavaCompile).configure {
+    source(project(':common').sourceSets.main.allSource)
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    from(project(':common').sourceSets.main.resources)
+}
+
+jar {
+    manifest {
+        attributes([
+                'Specification-Title'     : project.mod_id,
+                'Specification-Vendor'    : project.mod_author,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.mod_name,
+                'Implementation-Version'  : project.version,
+                'Implementation-Vendor'   : project.mod_author,
+                'MixinConfigs'            : "${project.mod_id}.mixins.json"
+        ])
+    }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "quilt_loader": {
+    "group": "com.moddycraft.moddyopti",
+    "id": "${mod_id}",
+    "version": "${version}",
+    "metadata": {
+      "name": "${mod_name}",
+      "description": "${mod_description}",
+      "contributors": {
+        "${mod_author}": "Owner"
+      },
+      "license": "${mod_license}",
+      "icon": "assets/moddyopti/textures/gui/moddy_logo.png"
+    },
+    "intermediate_mappings": "net.fabricmc:intermediary",
+    "entrypoints": {
+      "client_init": "com.moddycraft.moddyopti.quilt.ModdyOptiQuilt"
+    },
+    "depends": [
+      {
+        "id": "quilt_loader",
+        "versions": ">=0.26.0"
+      },
+      {
+        "id": "minecraft",
+        "versions": "~${minecraft_version}"
+      }
+    ]
+  },
+  "mixin": "moddyopti.mixins.json",
+  "minecraft": {
+    "environment": "client"
+  }
+}

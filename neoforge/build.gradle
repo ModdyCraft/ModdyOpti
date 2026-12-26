@@ -1,0 +1,29 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+base {
+    archivesName = "${project.mod_id}-neoforge"
+}
+
+neoForge {
+    version = project.neoforge_version
+
+    mods {
+        "${project.mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    compileOnly project(':common')
+}
+
+tasks.named('compileJava', JavaCompile).configure {
+    source(project(':common').sourceSets.main.allSource)
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    from(project(':common').sourceSets.main.resources)
+}

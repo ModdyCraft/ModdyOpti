@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_author}"
+  ],
+  "license": "${mod_license}",
+  "icon": "assets/moddyopti/textures/gui/moddy_logo.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.moddycraft.moddyopti.fabric.ModdyOptiFabric"
+    ]
+  },
+  "mixins": [
+    "moddyopti.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=${java_version}"
+  }
+}

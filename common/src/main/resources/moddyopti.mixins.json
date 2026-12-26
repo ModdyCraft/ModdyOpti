@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.moddycraft.moddyopti.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "EntityRenderDispatcherMixin",
+    "GameRendererMixin",
+    "LoadingOverlayMixin",
+    "LogoRendererMixin",
+    "MouseHandlerMixin",
+    "ParticleEngineMixin",
+    "VideoSettingsScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
