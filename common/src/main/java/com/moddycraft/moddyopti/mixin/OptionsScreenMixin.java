@@ -29,7 +29,7 @@ public abstract class OptionsScreenMixin extends Screen {
             return;
         }
         this.addRenderableWidget(Button.builder(
-                Component.literal("ModdyOpti..."),
+                Component.translatable("moddyopti.button.moddyopti"),
                 btn -> Minecraft.getInstance().setScreen(new ModdyOptiScreen(this))
         ).bounds(this.width - 108, 6, 100, 20).build());
     }

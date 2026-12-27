@@ -30,7 +30,7 @@ public abstract class VideoSettingsScreenMixin extends OptionsSubScreen {
     private void moddyopti$addShadersSectionButton(CallbackInfo ci) {
         if (this.list != null) {
             Button shadersBtn = Button.builder(
-                    Component.literal("Shaders..."),
+                    Component.translatable("moddyopti.button.shaders"),
                     btn -> Minecraft.getInstance().setScreen(new ShadersScreen(this))
             ).width(310).build();
             this.list.addSmall(List.of(shadersBtn));

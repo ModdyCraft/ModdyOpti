@@ -11,12 +11,11 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Fallback ModdyOpti options screen (used via keybind O or Options button when Sodium replaces VideoSettingsScreen).
- * Delegates option rows to ModdyOptiOptionsHelper and links Shaders to the dedicated ShadersScreen.
  */
 public class ModdyOptiScreen extends OptionsSubScreen {
 
     public ModdyOptiScreen(Screen parent) {
-        super(parent, Minecraft.getInstance().options, Component.literal("Opciones de ModdyOpti"));
+        super(parent, Minecraft.getInstance().options, Component.translatable("moddyopti.screen.title"));
     }
 
     @Override
@@ -27,7 +26,7 @@ public class ModdyOptiScreen extends OptionsSubScreen {
     @Override
     protected void addFooter() {
         LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
-        footer.addChild(Button.builder(Component.literal("Shaders..."), btn -> {
+        footer.addChild(Button.builder(Component.translatable("moddyopti.button.shaders"), btn -> {
             Minecraft.getInstance().setScreen(new ShadersScreen(this));
         }).width(150).build());
         footer.addChild(Button.builder(CommonComponents.GUI_DONE, btn -> this.onClose()).width(150).build());
