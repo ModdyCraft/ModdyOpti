@@ -1,6 +1,6 @@
 package com.moddycraft.moddyopti.mixin;
 
-import com.moddycraft.moddyopti.optimization.EntityCullingManager;
+import com.moddycraft.moddyopti.engine.CullingEngine;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -12,10 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Culls occluded and distant BlockEntities (chests, signs, banners, campfires, etc.)
- * before render-state extraction to boost FPS in bases and storage rooms.
- */
 @Mixin(BlockEntityRenderDispatcher.class)
 public abstract class BlockEntityRenderDispatcherMixin {
 
@@ -26,7 +22,7 @@ public abstract class BlockEntityRenderDispatcherMixin {
     private <E extends BlockEntity, S extends BlockEntityRenderState> void moddyopti$cullBlockEntity(
             E blockEntity, float partialTick, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
             CallbackInfoReturnable<S> cir) {
-        if (EntityCullingManager.shouldCullBlockEntity(blockEntity, this.cameraPos)) {
+        if (CullingEngine.shouldCullBlockEntity(blockEntity, this.cameraPos)) {
             cir.setReturnValue(null);
         }
     }

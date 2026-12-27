@@ -1,7 +1,7 @@
 package com.moddycraft.moddyopti.mixin;
 
-import com.moddycraft.moddyopti.branding.ModdyBrandingRenderer;
-import com.moddycraft.moddyopti.config.ModdyOptiConfig;
+import com.moddycraft.moddyopti.profile.ProfileManager;
+import com.moddycraft.moddyopti.utilities.BrandingSplashRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.server.packs.resources.ReloadInstance;
@@ -13,8 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Replaces the default Mojang loading splash with the ModdyLauncher orange "M" (#FF7719)
- * on pure black (#000000) when customBranding is enabled in config/moddyopti.json.
+ * Replaces the default loading screen with a clean orange M (#FF7719) on pure black (#000000).
  */
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin {
@@ -24,13 +23,11 @@ public abstract class LoadingOverlayMixin {
     private ReloadInstance reload;
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void moddyopti$renderCustomSplash(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        if (!ModdyOptiConfig.get().customBranding) {
+    private void moddyopti$renderCustomLoadingScreen(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        if (!ProfileManager.get().quality.customLoadingScreen) {
             return;
         }
-        int width = graphics.guiWidth();
-        int height = graphics.guiHeight();
         float progress = this.reload != null ? this.reload.getActualProgress() : 1.0f;
-        ModdyBrandingRenderer.renderSplash(graphics, width, height, progress, 1.0f);
+        BrandingSplashRenderer.renderSplash(g, g.guiWidth(), g.guiHeight(), progress);
     }
 }

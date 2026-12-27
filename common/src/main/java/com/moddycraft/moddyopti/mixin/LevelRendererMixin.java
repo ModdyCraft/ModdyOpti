@@ -1,7 +1,7 @@
 package com.moddycraft.moddyopti.mixin;
 
-import com.moddycraft.moddyopti.config.ModdyOptiConfig;
-import com.moddycraft.moddyopti.optimization.DynamicLightsManager;
+import com.moddycraft.moddyopti.profile.ProfileManager;
+import com.moddycraft.moddyopti.utilities.DynamicLightsEngine;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import net.minecraft.client.CloudStatus;
@@ -18,10 +18,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Hooks Dynamic Lights into LevelRenderer.getLightCoords and adds OptiFine toggles
- * for Weather, Clouds, and Sky rendering.
- */
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
 
@@ -30,45 +26,35 @@ public abstract class LevelRendererMixin {
             at = @At("RETURN"),
             cancellable = true
     )
-    private static void moddyopti$applyDynamicLights(
+    private static void moddyopti$dynamicLightsBlocks(
             LevelRenderer.BrightnessGetter brightnessGetter,
             BlockAndLightGetter level,
             BlockState state,
             BlockPos pos,
             CallbackInfoReturnable<Integer> cir) {
-        int dynLight = DynamicLightsManager.getDynamicLightLevel(pos);
-        if (dynLight <= 0) {
-            return;
-        }
-        int original = cir.getReturnValue();
-        int currentBlock = LightCoordsUtil.block(original);
-        if (dynLight > currentBlock) {
-            cir.setReturnValue(LightCoordsUtil.withBlock(original, dynLight));
-        }
-    }
-
-    @Inject(method = "addWeatherPass", at = @At("HEAD"), cancellable = true)
-    private void moddyopti$toggleWeather(FrameGraphBuilder frameGraphBuilder, GpuBufferSlice fogBuffer, CallbackInfo ci) {
-        if (!ModdyOptiConfig.get().renderWeather) {
-            ci.cancel();
+        int dyn = DynamicLightsEngine.getLightAt(pos);
+        if (dyn <= 0) return;
+        int orig = cir.getReturnValue();
+        if (dyn > LightCoordsUtil.block(orig)) {
+            cir.setReturnValue(LightCoordsUtil.withBlock(orig, dyn));
         }
     }
 
     @Inject(method = "addCloudsPass", at = @At("HEAD"), cancellable = true)
-    private void moddyopti$toggleClouds(
+    private void moddyopti$cloudsToggle(
             FrameGraphBuilder frameGraphBuilder, CloudStatus cloudStatus, Vec3 cameraPos,
             long gameTime, float partialTick, int cloudColor, float cloudHeight, int cloudRange,
             CallbackInfo ci) {
-        if (!ModdyOptiConfig.get().renderClouds) {
+        if (ProfileManager.get().quality.clouds == 0) {
             ci.cancel();
         }
     }
 
     @Inject(method = "addSkyPass", at = @At("HEAD"), cancellable = true)
-    private void moddyopti$toggleSky(
+    private void moddyopti$customSkiesToggle(
             FrameGraphBuilder frameGraphBuilder, CameraRenderState cameraRenderState, GpuBufferSlice fogBuffer,
             CallbackInfo ci) {
-        if (!ModdyOptiConfig.get().renderSky) {
+        if (!ProfileManager.get().quality.customSkies) {
             ci.cancel();
         }
     }

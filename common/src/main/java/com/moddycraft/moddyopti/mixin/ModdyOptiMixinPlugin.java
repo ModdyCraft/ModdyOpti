@@ -1,6 +1,6 @@
 package com.moddycraft.moddyopti.mixin;
 
-import com.moddycraft.moddyopti.compat.ModdyOptiCompat;
+import com.moddycraft.moddyopti.compat.CompatDetector;
 import org.objectweb.asm.tree.ClassNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,18 +11,17 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Mixin config plugin ensuring seamless compatibility with Sodium, Embeddium, and Iris.
- * Automatically disables vanilla-only chunk dispatcher mixins when Sodium is present.
+ * Mixin plugin ensuring clean compatibility with Sodium, Embeddium, and Iris.
  */
 public final class ModdyOptiMixinPlugin implements IMixinConfigPlugin {
-    private static final Logger LOGGER = LoggerFactory.getLogger("ModdyOpti/Compat");
+    private static final Logger LOGGER = LoggerFactory.getLogger("ModdyOpti/Mixin");
 
     @Override
     public void onLoad(String mixinPackage) {
-        if (ModdyOptiCompat.isSodiumLoaded()) {
-            LOGGER.info("[ModdyOpti] Sodium/Embeddium detected — enabling Sodium compatibility mode.");
+        if (CompatDetector.isSodiumLoaded()) {
+            LOGGER.info("[ModdyOpti] Sodium/Embeddium detected — enabling compatibility mode.");
         }
-        if (ModdyOptiCompat.isIrisLoaded()) {
+        if (CompatDetector.isIrisLoaded()) {
             LOGGER.info("[ModdyOpti] Iris detected — deferring shader pipeline to Iris.");
         }
     }
@@ -34,17 +33,8 @@ public final class ModdyOptiMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        boolean sodium = ModdyOptiCompat.isSodiumLoaded();
-        if (sodium) {
-            // Sodium replaces vanilla SectionRenderDispatcher & VideoSettingsScreen
-            if (mixinClassName.endsWith(".SectionRenderDispatcherMixin")) {
-                LOGGER.info("[ModdyOpti] Skipping SectionRenderDispatcherMixin (managed by Sodium).");
-                return false;
-            }
-            if (mixinClassName.endsWith(".VideoSettingsScreenMixin")) {
-                LOGGER.info("[ModdyOpti] Skipping VideoSettingsScreenMixin (using OptionsScreen button for Sodium).");
-                return false;
-            }
+        if (CompatDetector.isSodiumLoaded() && mixinClassName.endsWith(".SectionRenderDispatcherMixin")) {
+            return false;
         }
         return true;
     }

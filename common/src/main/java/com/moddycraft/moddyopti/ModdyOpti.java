@@ -1,18 +1,16 @@
 package com.moddycraft.moddyopti;
 
-import com.moddycraft.moddyopti.config.ModdyOptiConfig;
-import com.moddycraft.moddyopti.cosmetics.ModdyCosmeticsHook;
-import com.moddycraft.moddyopti.ctm.ConnectedTexturesRegistry;
-import com.moddycraft.moddyopti.input.ModdyOptiKeybinds;
-import com.moddycraft.moddyopti.shader.ShaderPackManager;
+import com.moddycraft.moddyopti.platform.PlatformBridge;
+import com.moddycraft.moddyopti.profile.ProfileManager;
+import com.moddycraft.moddyopti.shaders.ShaderBridge;
+import com.moddycraft.moddyopti.utilities.ConnectedTexturesEngine;
+import com.moddycraft.moddyopti.utilities.ModdyKeybinds;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.nio.file.Path;
-
 /**
- * Main client-side entry point for ModdyOpti.
- * Designed to be loader-agnostic and standalone for ModdyLauncher injection.
+ * Main client bootstrapper for ModdyOpti.
+ * Decouples the Performance Engine, OptiFine Utilities, Shader Bridge, and ModdyLauncher Profile Sync.
  */
 public final class ModdyOpti {
     public static final String MOD_ID = "moddyopti";
@@ -20,40 +18,29 @@ public final class ModdyOpti {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
 
     private static volatile boolean initialized = false;
-    private static Path gameDir;
-    private static Path configDir;
+    private static PlatformBridge platform;
 
     private ModdyOpti() {
     }
 
-    public static void initClient(Path gameDirectory, Path configDirectory) {
+    public static void initClient(PlatformBridge bridge) {
         if (initialized) {
             return;
         }
         initialized = true;
-        gameDir = gameDirectory;
-        configDir = configDirectory;
+        platform = bridge;
 
-        LOGGER.info("[ModdyOpti] Initializing ModdyOpti for Minecraft 26.1.2...");
+        LOGGER.info("[ModdyOpti] Bootstrapping on {} (Minecraft 26.1.2)...", bridge.getLoaderName());
+        ProfileManager.load(bridge.getConfigDir());
+        ModdyKeybinds.init();
+        ConnectedTexturesEngine.initDefaults();
+        ShaderBridge.getInstance().init(bridge.getGameDir().resolve("shaderpacks"));
 
-        ModdyOptiConfig.load(configDir.resolve("moddyopti.json"));
-        ModdyOptiKeybinds.init();
-        ShaderPackManager.getInstance().init(gameDir.resolve("shaderpacks"));
-        ConnectedTexturesRegistry.initDefaults();
-        ModdyCosmeticsHook.init(gameDir);
-
-        LOGGER.info("[ModdyOpti] Ready. CustomBranding={}, Shaders={}, EntityCulling={}, DynamicLights={}",
-                ModdyOptiConfig.get().customBranding,
-                ModdyOptiConfig.get().shadersEnabled,
-                ModdyOptiConfig.get().entityCulling,
-                ModdyOptiConfig.get().dynamicLights);
+        LOGGER.info("[ModdyOpti] Ready. Active preset={}, Profile={}",
+                ProfileManager.get().preset, ProfileManager.getProfilePath());
     }
 
-    public static Path getGameDir() {
-        return gameDir != null ? gameDir : Path.of(".");
-    }
-
-    public static Path getConfigDir() {
-        return configDir != null ? configDir : Path.of("config");
+    public static PlatformBridge getPlatform() {
+        return platform;
     }
 }

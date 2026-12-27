@@ -5,28 +5,20 @@
   "plugin": "com.moddycraft.moddyopti.mixin.ModdyOptiMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "AbstractButtonMixin",
-    "AbstractClientPlayerMixin",
     "BlockEntityRenderDispatcherMixin",
-    "BlockOcclusionMixin",
     "CameraMixin",
     "EntityRenderDispatcherMixin",
     "EntityRendererMixin",
     "FogRendererMixin",
     "GameRendererMixin",
     "GuiMixin",
-    "ItemInHandLayerMixin",
-    "ItemInHandRendererMixin",
     "LevelRendererMixin",
-    "LightmapRenderStateExtractorMixin",
     "LoadingOverlayMixin",
-    "LogoRendererMixin",
     "MinecraftMixin",
     "MouseHandlerMixin",
     "OptionsScreenMixin",
     "ParticleEngineMixin",
-    "SectionRenderDispatcherMixin",
-    "VideoSettingsScreenMixin"
+    "SectionRenderDispatcherMixin"
   ],
   "injectors": {
     "defaultRequire": 1
