@@ -28,6 +28,17 @@ public final class ConnectedTexturesRegistry {
         CTM_BLOCKS.add(Blocks.CHISELED_BOOKSHELF);
     }
 
+    private static int activePackCtmRules = 0;
+
+    public static void onResourcePackReload(int detectedRules) {
+        activePackCtmRules = Math.max(0, detectedRules);
+        initDefaults();
+    }
+
+    public static int getActivePackCtmRules() {
+        return activePackCtmRules;
+    }
+
     public static boolean isConnectedTextureBlock(Block block) {
         return ModdyOptiConfig.get().connectedTextures && CTM_BLOCKS.contains(block);
     }

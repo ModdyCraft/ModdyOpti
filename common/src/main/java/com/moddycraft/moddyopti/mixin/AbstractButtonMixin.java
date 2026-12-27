@@ -1,6 +1,6 @@
 package com.moddycraft.moddyopti.mixin;
 
-import com.moddycraft.moddyopti.config.ModdyOptiConfig;
+import com.moddycraft.moddyopti.compat.ResourcePackCompat;
 import com.moddycraft.moddyopti.ui.ModdyTheme;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Restyles Minecraft UI buttons to match ModdyLauncher's dark card + orange (#FF7719) accent aesthetic.
+ * Restyles Minecraft UI buttons to match ModdyLauncher's dark card + orange (#FF7719) accent aesthetic,
+ * automatically yielding when a custom Resource Pack overrides button textures.
  */
 @Mixin(AbstractButton.class)
 public abstract class AbstractButtonMixin extends AbstractWidget {
@@ -23,7 +24,7 @@ public abstract class AbstractButtonMixin extends AbstractWidget {
 
     @Inject(method = "extractDefaultSprite", at = @At("HEAD"), cancellable = true)
     private void moddyopti$renderModdyButton(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        if (!ModdyOptiConfig.get().customBranding) {
+        if (!ResourcePackCompat.shouldApplyModdyButtons()) {
             return;
         }
 

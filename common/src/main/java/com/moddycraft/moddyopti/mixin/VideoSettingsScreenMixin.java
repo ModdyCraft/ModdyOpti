@@ -1,7 +1,7 @@
 package com.moddycraft.moddyopti.mixin;
 
-import com.moddycraft.moddyopti.ui.ModdyOptiScreen;
-import java.util.List;
+import com.moddycraft.moddyopti.ui.ModdyOptiOptionsHelper;
+import com.moddycraft.moddyopti.ui.ShadersScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,8 +13,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.List;
+
 /**
- * Adds a dedicated "ModdyOpti (Shaders & FPS)" button to Options > Video Settings.
+ * Merges all ModdyOpti options directly into Minecraft's vanilla Video Settings screen,
+ * keeping only Shaders in its own dedicated screen ("Shaders...").
  */
 @Mixin(VideoSettingsScreen.class)
 public abstract class VideoSettingsScreenMixin extends OptionsSubScreen {
@@ -24,13 +27,18 @@ public abstract class VideoSettingsScreenMixin extends OptionsSubScreen {
     }
 
     @Inject(method = "addOptions", at = @At("HEAD"))
-    private void moddyopti$addShadersButton(CallbackInfo ci) {
+    private void moddyopti$addShadersSectionButton(CallbackInfo ci) {
         if (this.list != null) {
-            Button moddyBtn = Button.builder(
-                    Component.literal("ModdyOpti: Shaders & Rendimiento..."),
-                    btn -> Minecraft.getInstance().setScreen(new ModdyOptiScreen(this))
+            Button shadersBtn = Button.builder(
+                    Component.literal("Shaders..."),
+                    btn -> Minecraft.getInstance().setScreen(new ShadersScreen(this))
             ).width(310).build();
-            this.list.addSmall(List.of(moddyBtn));
+            this.list.addSmall(List.of(shadersBtn));
         }
+    }
+
+    @Inject(method = "addOptions", at = @At("TAIL"))
+    private void moddyopti$mergeOptionsIntoVanillaVideo(CallbackInfo ci) {
+        ModdyOptiOptionsHelper.addModdyOptions(this.list, this, false);
     }
 }

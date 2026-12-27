@@ -20,6 +20,7 @@
     "LightmapRenderStateExtractorMixin",
     "LoadingOverlayMixin",
     "LogoRendererMixin",
+    "MinecraftMixin",
     "MouseHandlerMixin",
     "OptionsScreenMixin",
     "ParticleEngineMixin",

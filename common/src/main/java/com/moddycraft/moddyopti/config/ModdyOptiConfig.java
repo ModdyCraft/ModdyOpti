@@ -22,6 +22,8 @@ public final class ModdyOptiConfig {
 
     // Branding & UI (ModdyLauncher orange M + dark buttons)
     public boolean customBranding = true;
+    // Automatically yield button/logo overrides when an active Texture Pack customizes them
+    public boolean respectResourcePackGui = true;
 
     // Performance optimizations
     public boolean entityCulling = true;
