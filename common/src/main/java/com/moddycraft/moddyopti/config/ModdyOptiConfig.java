@@ -20,7 +20,7 @@ public final class ModdyOptiConfig {
     private static ModdyOptiConfig instance = new ModdyOptiConfig();
     private static Path configPath = Path.of("config", "moddyopti.json");
 
-    // Branding (ModdyLauncher orange M splash & title logo)
+    // Branding & UI (ModdyLauncher orange M + dark buttons)
     public boolean customBranding = true;
 
     // Performance optimizations
@@ -38,11 +38,22 @@ public final class ModdyOptiConfig {
     public float shaderExposure = 1.0f;
     public float shaderSaturation = 1.0f;
 
-    // OptiFine-style utilities
+    // Dynamic Lights (0 = OFF, 1 = FAST, 2 = FANCY)
+    public boolean dynamicLights = true;
+    public int dynamicLightsMode = 2;
+    public int dynamicLightsRange = 15;
+
+    // OptiFine-style extras & details
     public boolean smoothZoom = true;
     public float zoomFovDivisor = 4.0f;
-    public boolean dynamicLights = true;
-    public int dynamicLightsRange = 15;
+    public boolean dynamicFov = true;
+    public boolean showFps = true;
+    public boolean showCoords = false;
+    public boolean fogEnabled = true;
+    public boolean renderWeather = true;
+    public boolean renderClouds = true;
+    public boolean renderSky = true;
+    public boolean renderVignette = true;
     public boolean connectedTextures = true;
     public boolean customCapesAndSkins = true;
 

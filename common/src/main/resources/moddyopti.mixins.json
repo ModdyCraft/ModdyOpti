@@ -5,8 +5,13 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "AbstractButtonMixin",
+    "AbstractClientPlayerMixin",
+    "CameraMixin",
     "EntityRenderDispatcherMixin",
+    "FogRendererMixin",
     "GameRendererMixin",
+    "GuiMixin",
+    "LevelRendererMixin",
     "LoadingOverlayMixin",
     "LogoRendererMixin",
     "MouseHandlerMixin",
