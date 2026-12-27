@@ -178,14 +178,20 @@ public final class DynamicLightsManager {
      * Thread-safe, zero-allocation dynamic light lookup called from LevelRenderer.getLightCoords.
      */
     public static int getDynamicLightLevel(BlockPos pos) {
-        LightSource[] sources = activeSources;
-        if (sources.length == 0 || pos == null) {
+        if (pos == null) {
             return 0;
         }
+        return getDynamicLightLevel(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+    }
 
-        double bx = pos.getX() + 0.5;
-        double by = pos.getY() + 0.5;
-        double bz = pos.getZ() + 0.5;
+    /**
+     * Thread-safe, zero-allocation dynamic light lookup at arbitrary world coordinates (blocks & entities).
+     */
+    public static int getDynamicLightLevel(double bx, double by, double bz) {
+        LightSource[] sources = activeSources;
+        if (sources.length == 0) {
+            return 0;
+        }
 
         int maxLight = 0;
         for (int i = 0; i < sources.length; i++) {
@@ -198,10 +204,11 @@ public final class DynamicLightsManager {
             double dy = by - s.y();
             double dz = bz - s.z();
             double distSq = dx * dx + dy * dy + dz * dz;
-            if (distSq >= (double) lvl * (double) lvl) {
+            double maxRadius = lvl * 1.15;
+            if (distSq >= maxRadius * maxRadius) {
                 continue;
             }
-            int attenuated = lvl - (int) Math.floor(Math.sqrt(distSq));
+            int attenuated = lvl - (int) Math.round(Math.sqrt(distSq) * 0.88);
             if (attenuated > maxLight) {
                 maxLight = attenuated;
                 if (maxLight >= 15) {
@@ -245,10 +252,10 @@ public final class DynamicLightsManager {
     private static long computeSignature(List<LightSource> sources) {
         long h = 17L;
         for (LightSource s : sources) {
-            // Quantize to 0.5 block steps for smooth, low-overhead rebuilds
-            long qx = (long) Math.floor(s.x() * 2.0);
-            long qy = (long) Math.floor(s.y() * 2.0);
-            long qz = (long) Math.floor(s.z() * 2.0);
+            // Finer 1/3 block quantization for smoother cave lighting updates
+            long qx = (long) Math.floor(s.x() * 3.0);
+            long qy = (long) Math.floor(s.y() * 3.0);
+            long qz = (long) Math.floor(s.z() * 3.0);
             h = h * 31L + qx;
             h = h * 31L + qy;
             h = h * 31L + qz;
