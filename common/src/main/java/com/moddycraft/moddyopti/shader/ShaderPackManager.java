@@ -111,18 +111,18 @@ public final class ShaderPackManager {
             pendingCompile = false;
             hasError = false;
             lastStatusMessage = "Vanilla (Shaders desactivados)";
-            notifyPlayer(mc, "[ModdyOpti] Shaders desactivados (Vanilla).");
+            notifyPlayer(mc, Component.translatable("moddyopti.shader.status.disabled"));
             return;
         }
 
         scanShaderPacks();
         boolean loaded = loadPackSources(cfg.activeShaderPack);
         if (!loaded) {
-            fallbackToVanilla(mc, "No se pudo leer el shaderpack: " + cfg.activeShaderPack);
+            fallbackToVanilla(mc, "Failed to read shaderpack: " + cfg.activeShaderPack);
             return;
         }
         pendingCompile = true;
-        notifyPlayer(mc, "[ModdyOpti] Recargando shaderpack: " + cfg.activeShaderPack);
+        notifyPlayer(mc, Component.translatable("moddyopti.shader.status.reloading", cfg.activeShaderPack));
     }
 
     /**
@@ -143,17 +143,16 @@ public final class ShaderPackManager {
         }
 
         if (finalVsh == null || finalFsh == null) {
-            fallbackToVanilla(mc, "Faltan shaders final.vsh / final.fsh");
+            fallbackToVanilla(mc, "Missing final.vsh / final.fsh");
             return;
         }
 
         String error = pipeline.compileFinalProgram(ModdyOptiConfig.get().activeShaderPack, finalVsh, finalFsh);
         if (error != null) {
-            fallbackToVanilla(mc, "Error GLSL: " + truncate(error, 96));
+            fallbackToVanilla(mc, "GLSL: " + truncate(error, 96));
         } else {
             hasError = false;
-            lastStatusMessage = "Activo: " + ModdyOptiConfig.get().activeShaderPack
-                    + " (" + (loadedStageSources.size() / 2) + " etapas)";
+            lastStatusMessage = ModdyOptiConfig.get().activeShaderPack;
         }
     }
 
@@ -230,18 +229,18 @@ public final class ShaderPackManager {
     private void fallbackToVanilla(Minecraft mc, String reason) {
         pipeline.disable();
         hasError = true;
-        lastStatusMessage = "Fallback Vanilla: " + reason;
+        lastStatusMessage = "Vanilla";
         ModdyOptiConfig.get().shadersEnabled = false;
         ModdyOptiConfig.save();
         ModdyOpti.LOGGER.warn("[ModdyOpti] Reverting to vanilla rendering: {}", reason);
-        notifyPlayer(mc, "[ModdyOpti] " + reason + " -> Volviendo a Vanilla.");
+        notifyPlayer(mc, Component.translatable("moddyopti.shader.status.fallback"));
     }
 
-    private static void notifyPlayer(Minecraft mc, String message) {
+    private static void notifyPlayer(Minecraft mc, Component message) {
         if (mc != null && mc.gui != null) {
             mc.execute(() -> {
                 if (mc.gui != null) {
-                    mc.gui.setOverlayMessage(Component.literal(message), false);
+                    mc.gui.setOverlayMessage(message, false);
                 }
             });
         }

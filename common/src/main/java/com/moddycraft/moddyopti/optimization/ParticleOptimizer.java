@@ -5,7 +5,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Dynamic particle limiter and distance culler to prevent FPS drops in heavy scenes.
+ * Adaptive FPS-aware particle limiter and distance culler.
+ * Automatically tightens particle budgets when FPS dips below 45 to keep frame times smooth.
  */
 public final class ParticleOptimizer {
     private static int estimatedActiveParticles = 0;
@@ -14,8 +15,7 @@ public final class ParticleOptimizer {
     }
 
     public static void onTickReset() {
-        // Decay counter gently each tick as particles expire
-        estimatedActiveParticles = Math.max(0, (int) (estimatedActiveParticles * 0.85f));
+        estimatedActiveParticles = Math.max(0, (int) (estimatedActiveParticles * 0.82f));
     }
 
     public static boolean shouldSkipParticle(double x, double y, double z) {
@@ -24,17 +24,21 @@ public final class ParticleOptimizer {
             return false;
         }
 
-        if (estimatedActiveParticles >= cfg.maxParticles) {
+        Minecraft mc = Minecraft.getInstance();
+        int fps = mc != null ? mc.getFps() : 60;
+        boolean lowFps = fps > 0 && fps < 45;
+
+        int effectiveMax = lowFps ? Math.max(250, cfg.maxParticles / 2) : cfg.maxParticles;
+        if (estimatedActiveParticles >= effectiveMax) {
             return true;
         }
 
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.gameRenderer != null && mc.gameRenderer.getMainCamera() != null) {
+        if (mc != null && mc.gameRenderer != null && mc.gameRenderer.getMainCamera() != null) {
             Vec3 cam = mc.gameRenderer.getMainCamera().position();
             double dx = x - cam.x;
             double dy = y - cam.y;
             double dz = z - cam.z;
-            double maxDist = cfg.particleMaxDistance;
+            double maxDist = lowFps ? (cfg.particleMaxDistance * 0.65) : cfg.particleMaxDistance;
             if ((dx * dx + dy * dy + dz * dz) > (maxDist * maxDist)) {
                 return true;
             }
