@@ -1,5 +1,6 @@
 package com.moddycraft.moddyopti.mixin;
 
+import com.moddycraft.moddyopti.compat.ModdyOptiCompat;
 import com.moddycraft.moddyopti.input.ModdyOptiKeybinds;
 import com.moddycraft.moddyopti.input.ZoomController;
 import com.moddycraft.moddyopti.optimization.DynamicLightsManager;
@@ -18,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Polls ModdyOpti keybinds, ticks Dynamic Lights, suppresses view bobbing during zoom,
- * and executes safe OpenGL shader / texture-filter post-processing.
+ * and executes safe OpenGL shader / texture-filter post-processing (deferring to Iris if present).
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
@@ -42,6 +43,9 @@ public abstract class GameRendererMixin {
 
     @Inject(method = "renderLevel", at = @At("TAIL"))
     private void moddyopti$afterRenderLevel(DeltaTracker deltaTracker, CallbackInfo ci) {
+        if (ModdyOptiCompat.isIrisLoaded()) {
+            return;
+        }
         ShaderPackManager mgr = ShaderPackManager.getInstance();
         mgr.compilePendingOnRenderThread(this.minecraft);
         if (this.minecraft.getWindow() == null) {

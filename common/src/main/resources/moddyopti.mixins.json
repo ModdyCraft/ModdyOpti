@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.moddycraft.moddyopti.mixin",
+  "plugin": "com.moddycraft.moddyopti.mixin.ModdyOptiMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "AbstractButtonMixin",
@@ -19,6 +20,7 @@
     "LogoRendererMixin",
     "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",
+    "OptionsScreenMixin",
     "ParticleEngineMixin",
     "SectionRenderDispatcherMixin",
     "VideoSettingsScreenMixin"

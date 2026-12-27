@@ -1,5 +1,6 @@
 package com.moddycraft.moddyopti.ui;
 
+import com.moddycraft.moddyopti.compat.ModdyOptiCompat;
 import com.moddycraft.moddyopti.config.ModdyOptiConfig;
 import com.moddycraft.moddyopti.shader.ShaderPackInfo;
 import com.moddycraft.moddyopti.shader.ShaderPackManager;
@@ -20,7 +21,7 @@ import java.util.function.Consumer;
 /**
  * Native Minecraft-style options screen for ModdyOpti with sliders for visible chunks
  * and extended brightness (+20%), chunk loading controls, predictive pre-render,
- * block transparency, 3D luminous items, and screen texture filter.
+ * block transparency, 3D luminous items, screen texture filter, and Sodium compatibility.
  */
 public class ModdyOptiScreen extends OptionsSubScreen {
 
@@ -35,9 +36,11 @@ public class ModdyOptiScreen extends OptionsSubScreen {
         }
         Minecraft mc = Minecraft.getInstance();
         ModdyOptiConfig cfg = ModdyOptiConfig.get();
+        boolean sodium = ModdyOptiCompat.isSodiumLoaded();
 
         // === CHUNKS Y BRILLO (SLIDERS) ===
-        this.list.addHeader(Component.literal("Chunks y Brillo"));
+        String topHeader = sodium ? "Chunks y Brillo (Modo compatible con Sodium)" : "Chunks y Brillo";
+        this.list.addHeader(Component.literal(topHeader));
         int currentDist = mc.options.renderDistance().get();
         double distNorm = Math.max(0.0, Math.min(1.0, (currentDist - 2) / 30.0));
         AbstractSliderButton chunksSlider = new AbstractSliderButton(0, 0, 150, 20,
@@ -76,14 +79,24 @@ public class ModdyOptiScreen extends OptionsSubScreen {
 
         // === RENDIMIENTO Y CHUNKS ===
         this.list.addHeader(Component.literal("Rendimiento y Chunks"));
-        this.list.addSmall(
-                Button.builder(Component.literal("Carga Chunks: " + chunkLoadLabel(cfg.chunkLoadingMode)), btn -> {
+        Button chunkLoadBtn = Button.builder(
+                Component.literal(sodium ? "Carga Chunks: Sodium" : "Carga Chunks: " + chunkLoadLabel(cfg.chunkLoadingMode)),
+                btn -> {
                     cfg.chunkLoadingMode = (cfg.chunkLoadingMode + 1) % 3;
                     ModdyOptiConfig.save();
                     btn.setMessage(Component.literal("Carga Chunks: " + chunkLoadLabel(cfg.chunkLoadingMode)));
-                }).width(150).build(),
+                }).width(150).build();
+        chunkLoadBtn.active = !sodium;
+
+        this.list.addSmall(
+                chunkLoadBtn,
                 toggleButton("Pre-render al romper", () -> cfg.predictiveBlockPreRender, v -> cfg.predictiveBlockPreRender = v)
         );
+        Button chunkStateBtn = sodium
+                ? Button.builder(Component.literal("Motor Chunks: Sodium"), btn -> {}).width(150).build()
+                : toggleButton("Opt. Chunks OpenGL", () -> cfg.optimizeChunkStateChanges, v -> cfg.optimizeChunkStateChanges = v);
+        chunkStateBtn.active = !sodium;
+
         this.list.addSmall(
                 Button.builder(Component.literal("Transparencias: " + (cfg.allowBlockTransparency ? "ON" : "OFF")), btn -> {
                     cfg.allowBlockTransparency = !cfg.allowBlockTransparency;
@@ -93,7 +106,7 @@ public class ModdyOptiScreen extends OptionsSubScreen {
                         mc.levelRenderer.allChanged();
                     }
                 }).width(150).build(),
-                toggleButton("Opt. Chunks OpenGL", () -> cfg.optimizeChunkStateChanges, v -> cfg.optimizeChunkStateChanges = v)
+                chunkStateBtn
         );
         this.list.addSmall(
                 toggleButton("Entity Culling", () -> cfg.entityCulling, v -> cfg.entityCulling = v),
