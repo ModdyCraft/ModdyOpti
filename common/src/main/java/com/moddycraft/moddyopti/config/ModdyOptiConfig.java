@@ -33,8 +33,6 @@ public final class ModdyOptiConfig {
     public boolean optimizeChunkStateChanges = true;
     // Chunk loading mode: 0 = Vanilla, 1 = Fluida (prioritized), 2 = Agresiva (throttled distant builds)
     public int chunkLoadingMode = 1;
-    // Predictive pre-render of hidden block faces while mining a block
-    public boolean predictiveBlockPreRender = true;
     // Block transparency (leaves/glass fancy cutout vs fast opaque culling)
     public boolean allowBlockTransparency = true;
 

@@ -2,6 +2,7 @@ package com.moddycraft.moddyopti.render;
 
 import com.moddycraft.moddyopti.config.ModdyOptiConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -22,7 +23,7 @@ import java.util.Set;
 
 /**
  * Shared 3D block-model renderer for luminous 2D items (torches, lanterns, campfires, candles, etc.)
- * in both first-person and third-person hand views.
+ * with full, well-proportioned scale in both first-person and third-person hand views.
  */
 public final class Luminous3DItemRenderer {
     private static final int[] EMPTY_TINTS = new int[0];
@@ -59,8 +60,7 @@ public final class Luminous3DItemRenderer {
     }
 
     /**
-     * Renders the 3D block model in first-person hand, pushed slightly further from the camera
-     * for comfortable visibility.
+     * Renders a well-proportioned 3D block model in first-person hand at a comfortable distance.
      */
     public static boolean renderFirstPerson(ItemStack stack, PoseStack poseStack, SubmitNodeCollector collector) {
         if (!isEligible(stack)) {
@@ -72,13 +72,16 @@ public final class Luminous3DItemRenderer {
         }
 
         boolean isLantern = stack.getItem() == Items.LANTERN || stack.getItem() == Items.SOUL_LANTERN;
-        float scale = isLantern ? 0.48f : 0.56f;
+        boolean isCampfire = stack.getItem() == Items.CAMPFIRE || stack.getItem() == Items.SOUL_CAMPFIRE;
+        float scale = isLantern ? 0.76f : (isCampfire ? 0.62f : 0.90f);
 
         poseStack.pushPose();
-        // Push further away from the camera (-Z) and slightly down (-Y) so it doesn't crowd the screen
-        poseStack.translate(0.0f, -0.10f, -0.28f);
+        // Comfortable distance from camera (-Z) with natural held angle
+        poseStack.translate(0.0f, -0.05f, -0.14f);
+        poseStack.mulPose(Axis.YP.rotationDegrees(15.0f));
+        poseStack.mulPose(Axis.XP.rotationDegrees(-6.0f));
         poseStack.scale(scale, scale, scale);
-        poseStack.translate(-0.5f, -0.42f, -0.5f);
+        poseStack.translate(-0.5f, -0.35f, -0.5f);
 
         collector.submitBlockModel(
                 poseStack,
@@ -94,7 +97,7 @@ public final class Luminous3DItemRenderer {
     }
 
     /**
-     * Renders the 3D block model in third-person hand (after ItemInHandLayer hand transforms).
+     * Renders a clearly visible, full-sized 3D block model in third-person hand view.
      */
     public static boolean renderThirdPerson(ItemStack stack, PoseStack poseStack, SubmitNodeCollector collector) {
         if (!isEligible(stack)) {
@@ -106,11 +109,12 @@ public final class Luminous3DItemRenderer {
         }
 
         boolean isLantern = stack.getItem() == Items.LANTERN || stack.getItem() == Items.SOUL_LANTERN;
-        float scale = isLantern ? 0.42f : 0.50f;
+        boolean isCampfire = stack.getItem() == Items.CAMPFIRE || stack.getItem() == Items.SOUL_CAMPFIRE;
+        float scale = isLantern ? 0.68f : (isCampfire ? 0.56f : 0.80f);
 
         poseStack.pushPose();
         poseStack.scale(scale, scale, scale);
-        poseStack.translate(-0.5f, -0.30f, -0.5f);
+        poseStack.translate(-0.5f, -0.18f, -0.5f);
 
         collector.submitBlockModel(
                 poseStack,

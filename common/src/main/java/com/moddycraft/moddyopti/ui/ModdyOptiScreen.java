@@ -88,32 +88,28 @@ public class ModdyOptiScreen extends OptionsSubScreen {
                 }).width(150).build();
         chunkLoadBtn.active = !sodium;
 
-        this.list.addSmall(
-                chunkLoadBtn,
-                toggleButton("Pre-render al romper", () -> cfg.predictiveBlockPreRender, v -> cfg.predictiveBlockPreRender = v)
-        );
+        Button transBtn = Button.builder(Component.literal("Transparencias: " + (cfg.allowBlockTransparency ? "ON" : "OFF")), btn -> {
+            cfg.allowBlockTransparency = !cfg.allowBlockTransparency;
+            ModdyOptiConfig.save();
+            btn.setMessage(Component.literal("Transparencias: " + (cfg.allowBlockTransparency ? "ON" : "OFF")));
+            if (mc.levelRenderer != null) {
+                mc.levelRenderer.allChanged();
+            }
+        }).width(150).build();
+
+        this.list.addSmall(chunkLoadBtn, transBtn);
+
         Button chunkStateBtn = sodium
                 ? Button.builder(Component.literal("Motor Chunks: Sodium"), btn -> {}).width(150).build()
                 : toggleButton("Opt. Chunks OpenGL", () -> cfg.optimizeChunkStateChanges, v -> cfg.optimizeChunkStateChanges = v);
         chunkStateBtn.active = !sodium;
 
         this.list.addSmall(
-                Button.builder(Component.literal("Transparencias: " + (cfg.allowBlockTransparency ? "ON" : "OFF")), btn -> {
-                    cfg.allowBlockTransparency = !cfg.allowBlockTransparency;
-                    ModdyOptiConfig.save();
-                    btn.setMessage(Component.literal("Transparencias: " + (cfg.allowBlockTransparency ? "ON" : "OFF")));
-                    if (mc.levelRenderer != null) {
-                        mc.levelRenderer.allChanged();
-                    }
-                }).width(150).build(),
-                chunkStateBtn
+                chunkStateBtn,
+                toggleButton("Entity Culling", () -> cfg.entityCulling, v -> cfg.entityCulling = v)
         );
         this.list.addSmall(
-                toggleButton("Entity Culling", () -> cfg.entityCulling, v -> cfg.entityCulling = v),
-                toggleButton("Block Entity Culling", () -> cfg.blockEntityCulling, v -> cfg.blockEntityCulling = v)
-        );
-        this.list.addSmall(
-                toggleButton("Opt. Partículas", () -> cfg.particleOptimization, v -> cfg.particleOptimization = v),
+                toggleButton("Block Entity Culling", () -> cfg.blockEntityCulling, v -> cfg.blockEntityCulling = v),
                 Button.builder(Component.literal("Máx. Partículas: " + cfg.maxParticles), btn -> {
                     cfg.maxParticles = switch (cfg.maxParticles) {
                         case 500 -> 1000;
@@ -124,6 +120,10 @@ public class ModdyOptiScreen extends OptionsSubScreen {
                     ModdyOptiConfig.save();
                     btn.setMessage(Component.literal("Máx. Partículas: " + cfg.maxParticles));
                 }).width(150).build()
+        );
+        this.list.addSmall(
+                toggleButton("Opt. Partículas", () -> cfg.particleOptimization, v -> cfg.particleOptimization = v),
+                toggleButton("Mostrar FPS", () -> cfg.showFps, v -> cfg.showFps = v)
         );
 
         // === ILUMINACIÓN, 3D Y DETALLES (OPTIFINE) ===
