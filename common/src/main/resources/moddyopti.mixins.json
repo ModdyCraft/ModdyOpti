@@ -18,6 +18,7 @@
     "LightmapRenderStateExtractorMixin",
     "LoadingOverlayMixin",
     "LogoRendererMixin",
+    "ModelBlockRendererMixin",
     "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",
     "OptionsScreenMixin",

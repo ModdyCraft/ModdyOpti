@@ -60,7 +60,17 @@ public final class BreakingBlockPreRenderManager {
     }
 
     /**
-     * Thread-safe, zero-allocation check called by chunk mesh builders in Block.shouldRenderFace.
+     * Thread-safe, zero-allocation check: returns true if {@code pos} is the exact block currently being broken.
+     */
+    public static boolean isBreakingBlock(BlockPos pos) {
+        if (!active || pos == null) {
+            return false;
+        }
+        return pos.getX() == breakX && pos.getY() == breakY && pos.getZ() == breakZ;
+    }
+
+    /**
+     * Thread-safe, zero-allocation check called by chunk mesh builders.
      * Returns true if the neighbor in the given direction from {@code pos} is currently being broken.
      */
     public static boolean isNeighborBeingBroken(BlockPos pos, Direction dir) {

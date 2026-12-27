@@ -36,9 +36,10 @@ public final class ModdyOptiMixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         boolean sodium = ModdyOptiCompat.isSodiumLoaded();
         if (sodium) {
-            // Sodium replaces vanilla SectionRenderDispatcher & VideoSettingsScreen
-            if (mixinClassName.endsWith(".SectionRenderDispatcherMixin")) {
-                LOGGER.info("[ModdyOpti] Skipping SectionRenderDispatcherMixin (managed by Sodium).");
+            // Sodium replaces vanilla SectionRenderDispatcher, ModelBlockRenderer & VideoSettingsScreen
+            if (mixinClassName.endsWith(".SectionRenderDispatcherMixin")
+                    || mixinClassName.endsWith(".ModelBlockRendererMixin")) {
+                LOGGER.info("[ModdyOpti] Skipping {} (managed by Sodium).", mixinClassName);
                 return false;
             }
             if (mixinClassName.endsWith(".VideoSettingsScreenMixin")) {
