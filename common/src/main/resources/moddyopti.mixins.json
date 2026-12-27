@@ -6,16 +6,21 @@
   "client": [
     "AbstractButtonMixin",
     "AbstractClientPlayerMixin",
+    "BlockOcclusionMixin",
     "CameraMixin",
     "EntityRenderDispatcherMixin",
     "FogRendererMixin",
     "GameRendererMixin",
     "GuiMixin",
+    "ItemInHandRendererMixin",
     "LevelRendererMixin",
+    "LightmapRenderStateExtractorMixin",
     "LoadingOverlayMixin",
     "LogoRendererMixin",
     "MouseHandlerMixin",
+    "MultiPlayerGameModeMixin",
     "ParticleEngineMixin",
+    "SectionRenderDispatcherMixin",
     "VideoSettingsScreenMixin"
   ],
   "injectors": {

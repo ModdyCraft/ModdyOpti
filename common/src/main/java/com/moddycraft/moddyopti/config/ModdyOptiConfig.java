@@ -31,17 +31,28 @@ public final class ModdyOptiConfig {
     public int maxParticles = 1500;
     public int particleMaxDistance = 48;
     public boolean optimizeChunkStateChanges = true;
+    // Chunk loading mode: 0 = Vanilla, 1 = Fluida (prioritized), 2 = Agresiva (throttled distant builds)
+    public int chunkLoadingMode = 1;
+    // Predictive pre-render of hidden block faces while mining a block
+    public boolean predictiveBlockPreRender = true;
+    // Block transparency (leaves/glass fancy cutout vs fast opaque culling)
+    public boolean allowBlockTransparency = true;
 
-    // Shaders
+    // Shaders & Screen Texture Filter (0 = OFF, 1 = Sutil, 2 = Vívido)
     public boolean shadersEnabled = false;
     public String activeShaderPack = "";
     public float shaderExposure = 1.0f;
     public float shaderSaturation = 1.0f;
+    public int textureFilterMode = 0;
 
-    // Dynamic Lights (0 = OFF, 1 = FAST, 2 = FANCY)
+    // Brightness boost (0.0 to 1.20 -> up to +20% above vanilla max 1.0)
+    public float brightness = 1.0f;
+
+    // Dynamic Lights (0 = OFF, 1 = FAST, 2 = FANCY) & 3D Luminous Held Items
     public boolean dynamicLights = true;
     public int dynamicLightsMode = 2;
     public int dynamicLightsRange = 15;
+    public boolean render3DLuminousItems = true;
 
     // OptiFine-style extras & details
     public boolean smoothZoom = true;

@@ -1,11 +1,14 @@
 package com.moddycraft.moddyopti.mixin;
 
 import com.moddycraft.moddyopti.input.ModdyOptiKeybinds;
+import com.moddycraft.moddyopti.input.ZoomController;
 import com.moddycraft.moddyopti.optimization.DynamicLightsManager;
 import com.moddycraft.moddyopti.shader.ShaderPackManager;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -14,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Polls ModdyOpti keybinds, ticks Dynamic Lights, and executes safe OpenGL shader compilation / post-processing.
+ * Polls ModdyOpti keybinds, ticks Dynamic Lights, suppresses view bobbing during zoom,
+ * and executes safe OpenGL shader / texture-filter post-processing.
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
@@ -29,15 +33,28 @@ public abstract class GameRendererMixin {
         DynamicLightsManager.tick(this.minecraft);
     }
 
+    @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
+    private void moddyopti$suppressBobWhileZooming(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
+        if (ZoomController.isZooming()) {
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "renderLevel", at = @At("TAIL"))
     private void moddyopti$afterRenderLevel(DeltaTracker deltaTracker, CallbackInfo ci) {
         ShaderPackManager mgr = ShaderPackManager.getInstance();
         mgr.compilePendingOnRenderThread(this.minecraft);
-        if (mgr.getPipeline().isActive() && this.minecraft.getWindow() != null) {
-            int w = this.minecraft.getWindow().getWidth();
-            int h = this.minecraft.getWindow().getHeight();
-            float timeSec = (System.nanoTime() / 1_000_000_000.0f);
+        if (this.minecraft.getWindow() == null) {
+            return;
+        }
+        int w = this.minecraft.getWindow().getWidth();
+        int h = this.minecraft.getWindow().getHeight();
+        float timeSec = (System.nanoTime() / 1_000_000_000.0f);
+
+        if (mgr.getPipeline().isActive()) {
             mgr.getPipeline().applyPostProcess(w, h, timeSec);
+        } else if (mgr.getPipeline().isTextureFilterActive()) {
+            mgr.getPipeline().applyTextureFilter(w, h, timeSec);
         }
     }
 }

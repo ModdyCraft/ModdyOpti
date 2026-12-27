@@ -3,11 +3,12 @@ package com.moddycraft.moddyopti.input;
 import com.moddycraft.moddyopti.config.ModdyOptiConfig;
 
 /**
- * Smooth OptiFine-style zoom controller with dynamic mouse wheel adjustment.
+ * Smooth, anti-motion-sickness OptiFine-style zoom controller.
+ * Scales mouse sensitivity proportionally to zoom level and uses gentle damping.
  */
 public final class ZoomController {
     private static final float MIN_DIVISOR = 1.5f;
-    private static final float MAX_DIVISOR = 16.0f;
+    private static final float MAX_DIVISOR = 12.0f;
 
     private static boolean zooming = false;
     private static float targetDivisor = 1.0f;
@@ -25,8 +26,9 @@ public final class ZoomController {
         targetDivisor = zooming ? userZoomLevel : 1.0f;
 
         if (ModdyOptiConfig.get().smoothZoom) {
-            currentDivisor += (targetDivisor - currentDivisor) * 0.35f;
-            if (Math.abs(targetDivisor - currentDivisor) < 0.01f) {
+            // Gentle critically-damped lerp to avoid sudden snapping or nausea
+            currentDivisor += (targetDivisor - currentDivisor) * 0.20f;
+            if (Math.abs(targetDivisor - currentDivisor) < 0.015f) {
                 currentDivisor = targetDivisor;
             }
         } else {
@@ -39,15 +41,20 @@ public final class ZoomController {
     }
 
     /**
-     * Adjusts zoom magnification when scrolling the mouse wheel while holding the zoom key.
-     *
-     * @return true if the scroll event was consumed by the zoom controller.
+     * Scales mouse sensitivity inversely with zoom magnification so camera turning stays steady.
      */
+    public static double getSensitivityMultiplier() {
+        if (!isZooming()) {
+            return 1.0;
+        }
+        return 1.0 / Math.max(1.0, currentDivisor);
+    }
+
     public static boolean onMouseScroll(double verticalDelta) {
         if (!zooming || verticalDelta == 0.0) {
             return false;
         }
-        float factor = verticalDelta > 0 ? 1.15f : (1.0f / 1.15f);
+        float factor = verticalDelta > 0 ? 1.12f : (1.0f / 1.12f);
         userZoomLevel = clamp(userZoomLevel * factor, MIN_DIVISOR, MAX_DIVISOR);
         return true;
     }
@@ -56,7 +63,7 @@ public final class ZoomController {
         if (currentDivisor <= 1.001f) {
             return baseFov;
         }
-        return Math.max(5.0f, baseFov / currentDivisor);
+        return Math.max(8.0f, baseFov / currentDivisor);
     }
 
     private static float clamp(float v, float min, float max) {

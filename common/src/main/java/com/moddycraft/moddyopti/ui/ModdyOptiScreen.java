@@ -4,6 +4,7 @@ import com.moddycraft.moddyopti.config.ModdyOptiConfig;
 import com.moddycraft.moddyopti.shader.ShaderPackInfo;
 import com.moddycraft.moddyopti.shader.ShaderPackManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,9 +18,9 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
- * Native Minecraft-style options screen for ModdyOpti.
- * Uses Minecraft's OptionsSubScreen + scrollable OptionsList with clean section headers
- * and instant in-place button updates (styled by AbstractButtonMixin).
+ * Native Minecraft-style options screen for ModdyOpti with sliders for visible chunks
+ * and extended brightness (+20%), chunk loading controls, predictive pre-render,
+ * block transparency, 3D luminous items, and screen texture filter.
  */
 public class ModdyOptiScreen extends OptionsSubScreen {
 
@@ -32,10 +33,68 @@ public class ModdyOptiScreen extends OptionsSubScreen {
         if (this.list == null) {
             return;
         }
+        Minecraft mc = Minecraft.getInstance();
         ModdyOptiConfig cfg = ModdyOptiConfig.get();
 
-        // === RENDIMIENTO ===
-        this.list.addHeader(Component.literal("Rendimiento"));
+        // === CHUNKS Y BRILLO (SLIDERS) ===
+        this.list.addHeader(Component.literal("Chunks y Brillo"));
+        int currentDist = mc.options.renderDistance().get();
+        double distNorm = Math.max(0.0, Math.min(1.0, (currentDist - 2) / 30.0));
+        AbstractSliderButton chunksSlider = new AbstractSliderButton(0, 0, 150, 20,
+                Component.literal("Chunks visibles: " + currentDist), distNorm) {
+            @Override
+            protected void updateMessage() {
+                int chunks = 2 + (int) Math.round(this.value * 30.0);
+                this.setMessage(Component.literal("Chunks visibles: " + chunks));
+            }
+
+            @Override
+            protected void applyValue() {
+                int chunks = 2 + (int) Math.round(this.value * 30.0);
+                mc.options.renderDistance().set(chunks);
+            }
+        };
+
+        double brightNorm = Math.max(0.0, Math.min(1.0, cfg.brightness / 1.20));
+        AbstractSliderButton brightnessSlider = new AbstractSliderButton(0, 0, 150, 20,
+                Component.literal("Brillo: " + Math.round(cfg.brightness * 100.0f) + "%"), brightNorm) {
+            @Override
+            protected void updateMessage() {
+                int pct = (int) Math.round(this.value * 120.0);
+                this.setMessage(Component.literal("Brillo: " + pct + "%"));
+            }
+
+            @Override
+            protected void applyValue() {
+                float b = (float) (this.value * 1.20);
+                cfg.brightness = b;
+                mc.options.gamma().set(Math.min(1.0, (double) b));
+                ModdyOptiConfig.save();
+            }
+        };
+        this.list.addSmall(chunksSlider, brightnessSlider);
+
+        // === RENDIMIENTO Y CHUNKS ===
+        this.list.addHeader(Component.literal("Rendimiento y Chunks"));
+        this.list.addSmall(
+                Button.builder(Component.literal("Carga Chunks: " + chunkLoadLabel(cfg.chunkLoadingMode)), btn -> {
+                    cfg.chunkLoadingMode = (cfg.chunkLoadingMode + 1) % 3;
+                    ModdyOptiConfig.save();
+                    btn.setMessage(Component.literal("Carga Chunks: " + chunkLoadLabel(cfg.chunkLoadingMode)));
+                }).width(150).build(),
+                toggleButton("Pre-render al romper", () -> cfg.predictiveBlockPreRender, v -> cfg.predictiveBlockPreRender = v)
+        );
+        this.list.addSmall(
+                Button.builder(Component.literal("Transparencias: " + (cfg.allowBlockTransparency ? "ON" : "OFF")), btn -> {
+                    cfg.allowBlockTransparency = !cfg.allowBlockTransparency;
+                    ModdyOptiConfig.save();
+                    btn.setMessage(Component.literal("Transparencias: " + (cfg.allowBlockTransparency ? "ON" : "OFF")));
+                    if (mc.levelRenderer != null) {
+                        mc.levelRenderer.allChanged();
+                    }
+                }).width(150).build(),
+                toggleButton("Opt. Chunks OpenGL", () -> cfg.optimizeChunkStateChanges, v -> cfg.optimizeChunkStateChanges = v)
+        );
         this.list.addSmall(
                 toggleButton("Entity Culling", () -> cfg.entityCulling, v -> cfg.entityCulling = v),
                 toggleButton("Block Entity Culling", () -> cfg.blockEntityCulling, v -> cfg.blockEntityCulling = v)
@@ -53,19 +112,23 @@ public class ModdyOptiScreen extends OptionsSubScreen {
                     btn.setMessage(Component.literal("Máx. Partículas: " + cfg.maxParticles));
                 }).width(150).build()
         );
-        this.list.addSmall(
-                toggleButton("Opt. Chunks OpenGL", () -> cfg.optimizeChunkStateChanges, v -> cfg.optimizeChunkStateChanges = v),
-                toggleButton("Mostrar FPS", () -> cfg.showFps, v -> cfg.showFps = v)
-        );
 
-        // === ILUMINACIÓN DINÁMICA Y DETALLES (OPTIFINE) ===
-        this.list.addHeader(Component.literal("Iluminación y Detalles (OptiFine)"));
+        // === ILUMINACIÓN, 3D Y DETALLES (OPTIFINE) ===
+        this.list.addHeader(Component.literal("Iluminación, 3D y Detalles"));
         this.list.addSmall(
                 Button.builder(Component.literal("Luz Dinámica: " + dynamicLightsLabel(cfg)), btn -> {
                     cfg.dynamicLightsMode = (cfg.dynamicLightsMode + 1) % 3;
                     cfg.dynamicLights = cfg.dynamicLightsMode > 0;
                     ModdyOptiConfig.save();
                     btn.setMessage(Component.literal("Luz Dinámica: " + dynamicLightsLabel(cfg)));
+                }).width(150).build(),
+                toggleButton("Ítems Luz en 3D", () -> cfg.render3DLuminousItems, v -> cfg.render3DLuminousItems = v)
+        );
+        this.list.addSmall(
+                Button.builder(Component.literal("Filtro Texturas: " + textureFilterLabel(cfg.textureFilterMode)), btn -> {
+                    cfg.textureFilterMode = (cfg.textureFilterMode + 1) % 3;
+                    ModdyOptiConfig.save();
+                    btn.setMessage(Component.literal("Filtro Texturas: " + textureFilterLabel(cfg.textureFilterMode)));
                 }).width(150).build(),
                 toggleButton("Niebla (Fog)", () -> cfg.fogEnabled, v -> cfg.fogEnabled = v)
         );
@@ -78,7 +141,7 @@ public class ModdyOptiScreen extends OptionsSubScreen {
                 toggleButton("Viñeta (Vignette)", () -> cfg.renderVignette, v -> cfg.renderVignette = v)
         );
         this.list.addSmall(
-                toggleButton("FOV Dinámico", () -> cfg.dynamicFov, v -> cfg.dynamicFov = v),
+                toggleButton("Mostrar FPS", () -> cfg.showFps, v -> cfg.showFps = v),
                 toggleButton("Coordenadas HUD", () -> cfg.showCoords, v -> cfg.showCoords = v)
         );
 
@@ -86,10 +149,10 @@ public class ModdyOptiScreen extends OptionsSubScreen {
         this.list.addHeader(Component.literal("Utilidades y Estética"));
         this.list.addSmall(
                 toggleButton("Zoom Suave (C)", () -> cfg.smoothZoom, v -> cfg.smoothZoom = v),
-                toggleButton("Texturas Conectadas", () -> cfg.connectedTextures, v -> cfg.connectedTextures = v)
+                toggleButton("FOV Dinámico", () -> cfg.dynamicFov, v -> cfg.dynamicFov = v)
         );
         this.list.addSmall(
-                toggleButton("Capas ModdyLauncher", () -> cfg.customCapesAndSkins, v -> cfg.customCapesAndSkins = v),
+                toggleButton("Texturas Conectadas", () -> cfg.connectedTextures, v -> cfg.connectedTextures = v),
                 toggleButton("Estilo ModdyLauncher", () -> cfg.customBranding, v -> cfg.customBranding = v)
         );
 
@@ -102,11 +165,11 @@ public class ModdyOptiScreen extends OptionsSubScreen {
                 Button.builder(Component.literal("Shaders: " + (cfg.shadersEnabled ? "ON" : "OFF")), btn -> {
                     cfg.shadersEnabled = !cfg.shadersEnabled;
                     ModdyOptiConfig.save();
-                    mgr.reloadActiveShader(Minecraft.getInstance());
+                    mgr.reloadActiveShader(mc);
                     btn.setMessage(Component.literal("Shaders: " + (cfg.shadersEnabled ? "ON" : "OFF")));
                 }).width(150).build(),
                 Button.builder(Component.literal("Recargar Shaders (R)"), btn -> {
-                    mgr.reloadActiveShader(Minecraft.getInstance());
+                    mgr.reloadActiveShader(mc);
                 }).width(150).build()
         );
 
@@ -118,8 +181,8 @@ public class ModdyOptiScreen extends OptionsSubScreen {
                         cfg.shadersEnabled = true;
                         cfg.activeShaderPack = ShaderPackManager.BUILTIN_PACK_NAME;
                         ModdyOptiConfig.save();
-                        mgr.reloadActiveShader(Minecraft.getInstance());
-                        Minecraft.getInstance().setScreen(new ModdyOptiScreen(this.lastScreen));
+                        mgr.reloadActiveShader(mc);
+                        mc.setScreen(new ModdyOptiScreen(this.lastScreen));
                     }).width(310).build();
             this.list.addSmall(List.of(builtinBtn));
         } else {
@@ -130,8 +193,8 @@ public class ModdyOptiScreen extends OptionsSubScreen {
                     cfg.shadersEnabled = true;
                     cfg.activeShaderPack = pack.name();
                     ModdyOptiConfig.save();
-                    mgr.reloadActiveShader(Minecraft.getInstance());
-                    Minecraft.getInstance().setScreen(new ModdyOptiScreen(this.lastScreen));
+                    mgr.reloadActiveShader(mc);
+                    mc.setScreen(new ModdyOptiScreen(this.lastScreen));
                 }).width(310).build();
                 this.list.addSmall(List.of(packBtn));
             }
@@ -167,5 +230,21 @@ public class ModdyOptiScreen extends OptionsSubScreen {
             return "OFF";
         }
         return cfg.dynamicLightsMode == 1 ? "Rápido" : "Detallado";
+    }
+
+    private static String chunkLoadLabel(int mode) {
+        return switch (mode) {
+            case 1 -> "Fluida";
+            case 2 -> "Agresiva";
+            default -> "Vanilla";
+        };
+    }
+
+    private static String textureFilterLabel(int mode) {
+        return switch (mode) {
+            case 1 -> "Sutil";
+            case 2 -> "Vívido";
+            default -> "OFF";
+        };
     }
 }
