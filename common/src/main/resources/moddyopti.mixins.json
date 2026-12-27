@@ -4,6 +4,7 @@
   "package": "com.moddycraft.moddyopti.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AbstractButtonMixin",
     "EntityRenderDispatcherMixin",
     "GameRendererMixin",
     "LoadingOverlayMixin",

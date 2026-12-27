@@ -10,17 +10,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Optionally replaces the title screen logo with the ModdyLauncher minimalist orange "M" emblem.
+ * Keeps the full Minecraft title logo intact and replaces only the leading "M"
+ * with a custom 3D blocky orange "M" matching the Minecraft logo font style.
  */
 @Mixin(LogoRenderer.class)
 public abstract class LogoRendererMixin {
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IFI)V", at = @At("HEAD"), cancellable = true)
-    private void moddyopti$renderTitleLogo(GuiGraphicsExtractor graphics, int screenWidth, float transparency, int yOffset, CallbackInfo ci) {
+    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IFI)V", at = @At("TAIL"))
+    private void moddyopti$replaceLogoLetterM(GuiGraphicsExtractor graphics, int screenWidth, float transparency, int yOffset, CallbackInfo ci) {
         if (!ModdyOptiConfig.get().customBranding) {
             return;
         }
-        ModdyBrandingRenderer.renderTitleEmblem(graphics, screenWidth, yOffset, transparency);
-        ci.cancel();
+        ModdyBrandingRenderer.renderMinecraftLogoOrangeM(graphics, screenWidth, yOffset, transparency);
     }
 }
